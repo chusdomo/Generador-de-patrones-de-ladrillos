@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Patrones de Ladrillos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .control-group select,
+        .control-group input {
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.3s ease;
+            min-width: 300px;
+        }
+
+        .control-group select:focus,
+        .control-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .dimension-inputs {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .dimension-inputs input {
+            width: 90px;
+            flex: none;
+            min-width: 90px;
+        }
+
+        .scale-input {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .scale-input span {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #667eea;
+        }
+
+        .scale-input input {
+            width: 120px;
+            flex: none;
+        }
+
+        .control-group select {
+            min-width: 300px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #495057;
+            border: 2px solid #dee2e6;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .preview-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        .brick-pattern {
+            border: 2px solid #333;
+            background: white;
+            margin: 20px auto;
+            overflow: hidden;
+        }
+
+        .brick-row {
+            display: flex;
+            height: var(--brick-height);
+        }
+
+        .brick {
+            width: var(--brick-width);
+            height: var(--brick-height);
+            border: 0.5px solid #666;
+            background: #f8f8f8;
+            box-sizing: border-box;
+        }
+
+        .brick-half {
+            width: var(--brick-half-width);
+            height: var(--brick-height);
+            border: 0.5px solid #666;
+            background: #e8e8e8;
+            box-sizing: border-box;
+        }
+
+        .tison {
+            width: var(--tison-width);
+            height: var(--brick-height);
+            border: 0.5px solid #666;
+            background: #f0f0f0;
+            box-sizing: border-box;
+        }
+
+        .info-display {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .info-display h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .specs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            text-align: center;
+        }
+
+        .spec-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+
+
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+            
+            .container {
+                max-width: none;
+                padding: 0;
+                margin: 0;
+            }
+            
+            .controls,
+            .header,
+            .info-display {
+                display: none;
+            }
+            
+            .preview-container {
+                box-shadow: none;
+                border-radius: 0;
+                padding: 10mm;
+                margin: 0;
+                min-height: 100vh;
+            }
+
+            .print-header {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 8mm;
+                font-size: 11pt;
+                line-height: 1.2;
+                font-weight: bold;
+            }
+            
+            .brick-pattern {
+                margin: 0 auto;
+                page-break-inside: avoid;
+            }
+            
+            @page {
+                size: A4 landscape;
+                margin: 10mm;
+            }
+        }
+
+        .print-header {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .control-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .control-group select,
+            .control-group input {
+                min-width: auto;
+            }
+
+            .dimension-inputs input {
+                min-width: 70px;
+                width: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧱 Generador de Patrones de Ladrillos</h1>
+        </div>
+
+        <div class="controls">
+            <div class="control-grid">
+                <div class="control-group">
+                    <label>Dimensiones del Ladrillo (mm)</label>
+                    <div class="dimension-inputs">
+                        <input type="number" id="brickLength" value="240" min="50" max="500" placeholder="Largo">
+                        <span>×</span>
+                        <input type="number" id="brickWidth" value="115" min="30" max="300" placeholder="Ancho">
+                        <span>×</span>
+                        <input type="number" id="brickHeight" value="50" min="20" max="200" placeholder="Alto">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Escala</label>
+                    <div class="scale-input">
+                        <span>1:</span>
+                        <input type="number" id="scaleValue" value="20" min="5" max="100">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Tipo de Aparejo</label>
+                    <select id="patternType">
+                        <option value="comun">Aparejo Común</option>
+                        <option value="ingles">Aparejo Inglés</option>
+                        <option value="español" selected>Aparejo Español</option>
+                        <option value="flamenco">Aparejo Flamenco</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn btn-primary" onclick="generatePattern()">Generar Patrón</button>
+                <button class="btn btn-secondary" onclick="printPreview()">IMPRIMIR</button>
+                <button class="btn btn-secondary" onclick="resetForm()">Restablecer</button>
+            </div>
+        </div>
+
+        <div class="preview-container">
+            <div class="print-header">
+                <span id="printSpecs">Ladrillo Real: 240mm × 115mm × 50mm | Escala: 1:20 | Tamaño en Escala: 12mm × 5.75mm × 2.5mm | Aparejo: Español</span>
+            </div>
+            
+            <div class="info-display">
+                <h3>Especificaciones del Patrón</h3>
+                <div class="specs">
+                    <div class="spec-item">
+                        <strong>Ladrillo Real</strong><br>
+                        <span id="realSize">240mm × 115mm × 50mm</span>
+                    </div>
+                    <div class="spec-item">
+                        <strong>Escala Aplicada</strong><br>
+                        <span id="scaleDisplay">1:20</span>
+                    </div>
+                    <div class="spec-item">
+                        <strong>Tamaño en Escala</strong><br>
+                        <span id="scaleSize">12mm × 5.75mm × 2.5mm</span>
+                    </div>
+                    <div class="spec-item">
+                        <strong>Tipo de Aparejo</strong><br>
+                        <span id="patternDisplay">Aparejo Español</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="patternContainer">
+                <!-- Aquí se generará el patrón -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentPattern = {
+            length: 240,
+            width: 115,
+            height: 50,
+            scale: 20,
+            type: 'español'
+        };
+
+        // Función para calcular dimensiones en escala
+        function calculateScaleDimensions(realLength, realWidth, realHeight, scale) {
+            return {
+                length: (realLength / scale).toFixed(2),
+                width: (realWidth / scale).toFixed(2),
+                height: (realHeight / scale).toFixed(2),
+                halfLength: (realLength / scale / 2).toFixed(2),
+                tisonWidth: (realWidth / scale).toFixed(2)
+            };
+        }
+
+        // Función para generar aparejo común
+        function generateCommonBond(scaledDims, rows, cols) {
+            let html = '';
+            for (let row = 0; row < rows; row++) {
+                html += '<div class="brick-row">';
+                for (let col = 0; col < cols; col++) {
+                    html += '<div class="brick"></div>';
+                }
+                html += '</div>';
+            }
+            return html;
+        }
+
+        // Función para generar aparejo inglés
+        function generateEnglishBond(scaledDims, rows, cols) {
+            let html = '';
+            for (let row = 0; row < rows; row++) {
+                html += '<div class="brick-row">';
+                if (row % 2 === 0) {
+                    // Hilada de sogas
+                    for (let col = 0; col < cols; col++) {
+                        html += '<div class="brick"></div>';
+                    }
+                } else {
+                    // Hilada de tizones
+                    const tisonCols = Math.floor(cols * parseFloat(scaledDims.length) / parseFloat(scaledDims.width));
+                    for (let col = 0; col < tisonCols; col++) {
+                        html += '<div class="tison"></div>';
+                    }
+                }
+                html += '</div>';
+            }
+            return html;
+        }
+
+        // Función para generar aparejo español
+        function generateSpanishBond(scaledDims, rows, cols) {
+            let html = '';
+            for (let row = 0; row < rows; row++) {
+                html += '<div class="brick-row">';
+                if (row % 2 === 0) {
+                    // Hiladas impares: empiezan con soga entera
+                    for (let col = 0; col < cols; col++) {
+                        html += '<div class="brick"></div>';
+                    }
+                } else {
+                    // Hiladas pares: empiezan con media soga
+                    html += '<div class="brick-half"></div>';
+                    for (let col = 1; col < cols; col++) {
+                        html += '<div class="brick"></div>';
+                    }
+                }
+                html += '</div>';
+            }
+            return html;
+        }
+
+        // Función para generar aparejo flamenco
+        function generateFlemishBond(scaledDims, rows, cols) {
+            let html = '';
+            for (let row = 0; row < rows; row++) {
+                html += '<div class="brick-row">';
+                const offset = row % 2;
+                for (let col = 0; col < cols; col++) {
+                    if ((col + offset) % 2 === 0) {
+                        html += '<div class="brick"></div>';
+                    } else {
+                        html += '<div class="tison"></div>';
+                    }
+                }
+                html += '</div>';
+            }
+            return html;
+        }
+
+        // Función principal para generar el patrón
+        function generatePattern() {
+            // Obtener valores de los inputs
+            const length = parseInt(document.getElementById('brickLength').value);
+            const width = parseInt(document.getElementById('brickWidth').value);
+            const height = parseInt(document.getElementById('brickHeight').value);
+            const scale = parseInt(document.getElementById('scaleValue').value);
+            const patternType = document.getElementById('patternType').value;
+
+            // Actualizar patrón actual
+            currentPattern = { length, width, height, scale, type: patternType };
+
+            // Calcular dimensiones en escala
+            const scaledDims = calculateScaleDimensions(length, width, height, scale);
+
+            // Actualizar información mostrada
+            document.getElementById('realSize').textContent = `${length}mm × ${width}mm × ${height}mm`;
+            document.getElementById('scaleDisplay').textContent = `1:${scale}`;
+            document.getElementById('scaleSize').textContent = `${scaledDims.length}mm × ${scaledDims.width}mm × ${scaledDims.height}mm`;
+            document.getElementById('patternDisplay').textContent = document.getElementById('patternType').selectedOptions[0].text;
+
+            // Actualizar header de impresión
+            const patternText = document.getElementById('patternType').selectedOptions[0].text;
+            document.getElementById('printSpecs').textContent = 
+                `Ladrillo Real: ${length}mm × ${width}mm × ${height}mm | Escala: 1:${scale} | Tamaño en Escala: ${scaledDims.length}mm × ${scaledDims.width}mm × ${scaledDims.height}mm | Aparejo: ${patternText}`;
+
+            // Calcular dimensiones del patrón (A4 landscape = 297mm x 210mm)
+            const patternWidth = 270; // mm (dejando margen)
+            const patternHeight = 160; // mm (dejando margen para el header)
+            
+            const cols = Math.floor(patternWidth / parseFloat(scaledDims.length));
+            const rows = Math.floor(patternHeight / parseFloat(scaledDims.width));
+
+            // Establecer variables CSS
+            document.documentElement.style.setProperty('--brick-width', `${scaledDims.length}mm`);
+            document.documentElement.style.setProperty('--brick-height', `${scaledDims.width}mm`);
+            document.documentElement.style.setProperty('--brick-half-width', `${scaledDims.halfLength}mm`);
+            document.documentElement.style.setProperty('--tison-width', `${scaledDims.tisonWidth}mm`);
+
+            // Generar HTML del patrón según el tipo
+            let patternHTML = '';
+            switch (patternType) {
+                case 'comun':
+                    patternHTML = generateCommonBond(scaledDims, rows, cols);
+                    break;
+                case 'ingles':
+                    patternHTML = generateEnglishBond(scaledDims, rows, cols);
+                    break;
+                case 'español':
+                    patternHTML = generateSpanishBond(scaledDims, rows, cols);
+                    break;
+                case 'flamenco':
+                    patternHTML = generateFlemishBond(scaledDims, rows, cols);
+                    break;
+            }
+
+            // Mostrar el patrón
+            const container = document.getElementById('patternContainer');
+            container.innerHTML = `
+                <div class="brick-pattern" style="width: ${patternWidth}mm; height: ${patternHeight}mm;">
+                    ${patternHTML}
+                </div>
+            `;
+        }
+
+        // Función para vista previa de impresión
+        function printPreview() {
+            window.print();
+        }
+
+        // Función para restablecer formulario
+        function resetForm() {
+            document.getElementById('brickLength').value = 240;
+            document.getElementById('brickWidth').value = 115;
+            document.getElementById('brickHeight').value = 50;
+            document.getElementById('scaleValue').value = 20;
+            document.getElementById('patternType').value = 'español';
+            generatePattern();
+        }
+
+        // Generar patrón inicial al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            generatePattern();
+        });
+
+        // Event listeners para actualización automática
+        document.getElementById('brickLength').addEventListener('input', generatePattern);
+        document.getElementById('brickWidth').addEventListener('input', generatePattern);
+        document.getElementById('brickHeight').addEventListener('input', generatePattern);
+        document.getElementById('scaleValue').addEventListener('input', generatePattern);
+        document.getElementById('patternType').addEventListener('change', generatePattern);
+    </script>
+</body>
+</html>
